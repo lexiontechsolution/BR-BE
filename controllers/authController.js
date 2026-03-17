@@ -134,7 +134,8 @@ export const googleCallback = async (req, res) => {
     if (user) {
       user.googleTokens = tokens;
       await user.save();
-      res.redirect('http://localhost:5173/dashboard?google=success');
+      const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+      res.redirect(`${frontendUrl}/dashboard?google=success`);
     } else {
       res.status(404).send('User not found');
     }

@@ -8,6 +8,8 @@ import { initCronJobs } from './services/cronService.js';
 
 dotenv.config();
 
+console.log(`Starting server in ${process.env.NODE_ENV || 'development'} mode...`);
+
 const app = express();
 
 // Middleware
