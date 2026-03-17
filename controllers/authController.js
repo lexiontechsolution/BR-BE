@@ -12,7 +12,8 @@ export const registerUser = async (req, res) => {
   const { name, email, password } = req.body;
 
   try {
-    const userExists = await User.findOne({ email });
+    const normalizedEmail = email.trim().toLowerCase();
+    const userExists = await User.findOne({ email: normalizedEmail });
 
     if (userExists) {
       res.status(400).json({ message: 'User already exists' });
@@ -21,7 +22,7 @@ export const registerUser = async (req, res) => {
 
     const user = await User.create({
       name,
-      email,
+      email: normalizedEmail,
       password,
     });
 
@@ -44,11 +45,20 @@ export const registerUser = async (req, res) => {
 
 export const authUser = async (req, res) => {
   const { email, password } = req.body;
+  const normalizedEmail = email.trim().toLowerCase();
 
   try {
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ email: normalizedEmail });
 
-    if (user && (await user.matchPassword(password))) {
+    if (!user) {
+      console.log(`Login failed: No user found for email ${email}`);
+      res.status(401).json({ message: 'Invalid email or password' });
+      return;
+    }
+
+    const isMatch = await user.matchPassword(password);
+    if (isMatch) {
+      console.log(`Login success for ${email}`);
       res.json({
         _id: user._id,
         name: user.name,
@@ -58,6 +68,7 @@ export const authUser = async (req, res) => {
         token: generateToken(user._id),
       });
     } else {
+      console.log(`Login failed: Password mismatch for ${email}`);
       res.status(401).json({ message: 'Invalid email or password' });
     }
   } catch (error) {
